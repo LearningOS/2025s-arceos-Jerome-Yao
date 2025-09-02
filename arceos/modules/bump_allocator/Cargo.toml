@@ -11,4 +11,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-allocator = { git = "https://github.com/arceos-org/allocator.git", tag ="v0.1.0", features = ["bitmap"] }
+allocator = { git = "https://github.com/arceos-org/allocator.git", tag = "v0.1.0", features = [
+    "bitmap",
+] }
+log = "0.4.21"

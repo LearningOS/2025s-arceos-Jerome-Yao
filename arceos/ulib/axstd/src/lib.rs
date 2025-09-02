@@ -67,6 +67,7 @@ pub mod env;
 pub mod io;
 pub mod os;
 pub mod process;
+pub mod self_collections;
 pub mod sync;
 pub mod thread;
 pub mod time;
