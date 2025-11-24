@@ -1,5 +1,4 @@
 extern crate alloc;
-
 use alloc::sync::Arc;
 use axfs_ramfs::RamFileSystem;
 use axfs_vfs::VfsOps;

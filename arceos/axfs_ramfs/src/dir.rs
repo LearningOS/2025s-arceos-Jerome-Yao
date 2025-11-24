@@ -67,6 +67,16 @@ impl DirNode {
         children.remove(name);
         Ok(())
     }
+
+    pub fn add_node(&self, name: &str, src: Arc<dyn VfsNodeOps>) -> VfsResult {
+        let mut children = self.children.write();
+        if children.contains_key(name) {
+            log::error!("AlreadyExists {}", name);
+            return Err(VfsError::AlreadyExists);
+        }
+        children.insert(name.into(), src);
+        Ok(())
+    }
 }
 
 impl VfsNodeOps for DirNode {
@@ -163,6 +173,26 @@ impl VfsNodeOps for DirNode {
         } else {
             self.remove_node(name)
         }
+    }
+
+    fn rename(&self, _src_path: &str, _dst_path: &str) -> VfsResult {
+        // get ref of self
+        let src = self.this.upgrade().ok_or(VfsError::NotFound)?;
+        // get source node
+        let src_node = src.clone().lookup(_src_path)?;
+        // remove source node ref in parent
+        src.remove_node(_src_path)?;
+        let (dst_dir, dst_name) = split_path(_dst_path);
+        if dst_name.is_none() {
+            return Err(VfsError::BadAddress);
+        }
+        log::debug!("dst_dir: {}, dst_name: {}", dst_dir, dst_name.unwrap_or(""));
+        let dst_dir_node = src.lookup(dst_dir)?;
+        let dst_dir_node = dst_dir_node
+            .as_any()
+            .downcast_ref::<DirNode>()
+            .ok_or(VfsError::NotFound)?;
+        dst_dir_node.add_node(dst_name.unwrap(), src_node)
     }
 
     axfs_vfs::impl_vfs_dir_default! {}

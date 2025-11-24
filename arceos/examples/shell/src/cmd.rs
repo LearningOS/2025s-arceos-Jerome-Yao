@@ -1,4 +1,4 @@
-use std::fs::{self, File, FileType};
+use std::fs::{self, rename, File, FileType};
 use std::io::{self, prelude::*};
 use std::{string::String, vec::Vec};
 
@@ -290,4 +290,17 @@ fn split_whitespace(str: &str) -> (&str, &str) {
     let str = str.trim();
     str.find(char::is_whitespace)
         .map_or((str, ""), |n| (&str[..n], str[n + 1..].trim()))
+}
+
+fn do_rename(args: &str) {
+    let (old, new) = split_whitespace(args);
+    let result = rename(old, new);
+    match result {
+        Ok(_) => println!("File renamed successfully"),
+        Err(e) => println!("Error renaming file: {}", e),
+    }
+}
+
+fn do_mv(args: &str) {
+    let (old, new) = split_whitespace(args);
 }
